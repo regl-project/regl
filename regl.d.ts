@@ -1478,6 +1478,9 @@ declare namespace REGL {
   type Framebuffer = REGL.Framebuffer2D | REGL.FramebufferCube;
 
   interface Framebuffer2D extends REGL.Resource {
+    /* Current color attachment resources, in attachment order. */
+    readonly color: ReadonlyArray<REGL.Framebuffer2DAttachment | REGL.TextureCube>;
+
     /* Reinitializes the Framebuffer in place using dimensions: 1 x 1. */
     (): REGL.Framebuffer2D;
     /* Reinitializes the Framebuffer in place using dimensions: `radius` x `radius`. */
@@ -1535,6 +1538,9 @@ declare namespace REGL {
   type Framebuffer2DAttachment = REGL.Texture2D | REGL.Renderbuffer;
 
   interface FramebufferCube extends REGL.Resource {
+    /* Current color attachment resources, in attachment order. */
+    readonly color: ReadonlyArray<REGL.TextureCube>;
+
     /* Reinitializes the FramebufferCube in place using face dimensions 1 x 1. */
     (): REGL.FramebufferCube;
     /* Reinitializes the FramebufferCube in place using face dimensions `radius` x `radius`. */
