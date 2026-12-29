@@ -1,5 +1,10 @@
 # Release notes
 
+## 2.1.2
+
+* Fix `regl.elements` ignoring an explicit `type` for the underlying buffer's dtype when created without data ([#718](https://github.com/regl-project/regl/pull/718))
+* Add missing TypeScript declarations for the `color` attachments of `Framebuffer2D` and `FramebufferCube` ([#717](https://github.com/regl-project/regl/pull/717))
+
 ## 2.1.1
 
 * A small maintenance release that removes dist files from source control ([#676](https://github.com/regl-project/regl/pull/676)), upgrades headless-gl for dev ([#675](https://github.com/regl-project/regl/pull/675)), and adds missing TypeScript declarations ([#674](https://github.com/regl-project/regl/pull/674)). It should contain no changes to runtime execution.
