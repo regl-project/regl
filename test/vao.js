@@ -208,3 +208,87 @@ tape('vao - emulation', function (t) {
   createContext.destroy(gl)
   t.end()
 })
+
+function testVAODivisor (regl, t) {
+  var base = {
+    frag: 'precision mediump float; void main() { gl_FragColor = vec4(1); }',
+    vert: 'precision mediump float; attribute vec2 position, offset; void main() { gl_Position = vec4(position + offset, 0, 1); }',
+    depth: { enable: false },
+    count: 3
+  }
+  var position = regl.buffer([[-0.8, -0.8], [0.8, -0.8], [0, 0.8]])
+  var zero = regl.buffer([[0, 0], [0, 0], [0, 0]])
+  var shifted = regl.buffer([[0, 0], [0.25, 0], [0, 0.25]])
+  var instancedVAO = regl.vao([{ buffer: position }, { buffer: zero, divisor: 1 }])
+  var ordinaryVAO = regl.vao([{ buffer: position }, { buffer: shifted }])
+  var drawInstanced = regl(Object.assign({
+    attributes: { position: 0, offset: 1 },
+    vao: instancedVAO,
+    instances: 1
+  }, base))
+  var drawVAO = regl(Object.assign({
+    attributes: { position: 0, offset: 1 },
+    vao: ordinaryVAO
+  }, base))
+  var drawOrdinary = regl(Object.assign({
+    attributes: { position: position, offset: shifted }
+  }, base))
+  var drawConstant = regl(Object.assign({
+    attributes: { position: position, offset: { constant: [0, 0] } }
+  }, base))
+  var drawUpdatedVAO = regl(Object.assign({
+    attributes: { position: 0, offset: 1 },
+    vao: ordinaryVAO,
+    instances: 1
+  }, base))
+
+  function render (draw) {
+    regl.clear({ color: [0, 0, 0, 0] })
+    draw()
+    return regl.read()
+  }
+  function samePixels (a, b) {
+    return a.every(function (pixel, index) { return pixel === b[index] })
+  }
+  var expected = render(drawVAO)
+  var actualInstanced = render(drawInstanced)
+  t.notOk(samePixels(actualInstanced, expected), 'instanced geometry differs from ordinary geometry')
+  t.ok(samePixels(render(drawOrdinary), expected), 'previously unbound ordinary attributes after instanced VAO')
+  render(drawInstanced)
+  t.ok(samePixels(render(drawVAO), expected), 'VAO with divisor zero after instanced VAO')
+  render(drawInstanced)
+  t.ok(samePixels(render(drawOrdinary), expected), 'previously bound ordinary attributes after instanced VAO')
+  render(drawConstant)
+  render(drawInstanced)
+  t.ok(samePixels(render(drawOrdinary), expected), 'constant attribute restored before ordinary buffer')
+  ordinaryVAO([{ buffer: position }, { buffer: shifted, divisor: 1 }])
+  t.notOk(samePixels(render(drawUpdatedVAO), expected), 'updated VAO uses nonzero divisor')
+  ordinaryVAO([{ buffer: position }, { x: 0, y: 0 }])
+  t.ok(samePixels(render(drawVAO), actualInstanced), 'updated VAO uses constant attribute')
+  ordinaryVAO([{ buffer: position }, { buffer: shifted }])
+  t.ok(samePixels(render(drawVAO), expected), 'updating same VAO resets divisor to zero')
+}
+
+;[false, true].forEach(function (nativeVAO) {
+  tape('vao - reset instanced attribute divisor (' + (nativeVAO ? 'extension' : 'emulation') + ')', function (t) {
+    var gl = createContext(32, 32)
+    var regl
+    var extensions = ['angle_instanced_arrays']
+    if (nativeVAO) extensions.push('oes_vertex_array_object')
+    try {
+      regl = createREGL({ gl: gl, extensions: extensions })
+    } catch (e) {
+      t.pass('extension not supported')
+      createContext.destroy(gl)
+      t.end()
+      return
+    }
+
+    testVAODivisor(regl, t)
+
+    regl.destroy()
+    t.equals(gl.getError(), 0, 'error ok')
+    createContext.destroy(gl)
+    t.end()
+  })
+})
