@@ -177,6 +177,28 @@ function testVAO (regl, t) {
     drawDynamic([{ vao: null }])
   }, 'batch/prop null vao')
 
+  var invalidVAOs = {
+    'array': vaoVertical,
+    'buffer': regl.buffer(vaoVertical[0]),
+    'number': 1,
+    'false': false
+  }
+  Object.keys(invalidVAOs).forEach(function (name) {
+    var props = { vao: invalidVAOs[name] }
+
+    t.throws(function () {
+      drawDynamic(props)
+    }, /invalid vertex array object/, 'draw/prop invalid vao: ' + name)
+
+    t.throws(function () {
+      drawDynamic([props])
+    }, /invalid vertex array object/, 'batch/prop invalid vao: ' + name)
+
+    t.throws(function () {
+      dynamicScope(props, function () {})
+    }, /invalid vertex array object/, 'scope/prop invalid vao: ' + name)
+  })
+
   check(function () {
     staticScope(function () {
       drawContext(1)
