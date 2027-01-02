@@ -231,6 +231,93 @@ tape('vao - emulation', function (t) {
   t.end()
 })
 
+function testVAOConstants (gl, regl, t) {
+  var base = {
+    frag: 'precision mediump float; varying vec4 c; void main() { gl_FragColor = c; }',
+    vert: 'precision mediump float; attribute vec2 position; attribute vec4 color; varying vec4 c; void main() { c = color; gl_Position = vec4(position, 0, 1); }',
+    depth: { enable: false },
+    count: 3
+  }
+  var RED = [255, 0, 0, 255]
+  var GREEN = [0, 255, 0, 255]
+  var BLUE = [0, 0, 255, 255]
+  var WHITE = [255, 255, 255, 255]
+  var position = regl.buffer([[-4, -4], [4, -4], [0, 4]])
+  var white = regl.buffer([[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]])
+
+  function constantVAO (r, g, b) {
+    return regl.vao([{ buffer: position }, { x: r, y: g, z: b, w: 1 }])
+  }
+  var green = constantVAO(0, 1, 0)
+  var blue = constantVAO(0, 0, 1)
+
+  var drawVAO = regl(Object.assign({
+    attributes: { position: 0, color: 1 },
+    vao: regl.prop('vao')
+  }, base))
+  var drawConstant = regl(Object.assign({
+    attributes: { position: position, color: { constant: [1, 0, 0, 1] } }
+  }, base))
+  var drawBuffer = regl(Object.assign({
+    attributes: { position: position, color: white }
+  }, base))
+
+  function check (draw, expected, name) {
+    regl.clear({ color: [0, 0, 0, 0] })
+    draw()
+    t.same([].slice.call(regl.read(), 0, 4), expected, name)
+  }
+  function drawGreen () { drawVAO({ vao: green }) }
+  function drawBlue () { drawVAO({ vao: blue }) }
+
+  check(drawGreen, GREEN, 'vao constant')
+  check(drawBlue, BLUE, 'second vao constant')
+  check(drawGreen, GREEN, 'first vao constant again')
+  check(drawConstant, RED, 'command constant after vao')
+  check(drawGreen, GREEN, 'vao constant after command constant')
+  check(drawConstant, RED, 'command constant restored after vao')
+  check(drawBuffer, WHITE, 'buffer attribute')
+  check(drawGreen, GREEN, 'vao constant after buffer attribute')
+  check(drawConstant, RED, 'command constant after buffer and vao')
+  check(function () {
+    drawVAO([{ vao: green }, { vao: blue }])
+  }, BLUE, 'batch of vaos')
+  check(drawConstant, RED, 'command constant after batch')
+  constantVAO(0, 1, 1)
+  check(drawConstant, RED, 'command constant after creating a vao')
+  green([{ buffer: position }, { x: 0, y: 0, z: 1, w: 1 }])
+  check(drawGreen, BLUE, 'updated vao constant')
+  check(drawConstant, RED, 'command constant after updating a vao')
+  check(drawBuffer, WHITE, 'buffer attribute again')
+  for (var i = 0; i < 4; ++i) {
+    gl.vertexAttrib4f(i, 0, 1, 1, 1)
+  }
+  regl._refresh()
+  check(drawConstant, RED, 'command constant after refresh')
+}
+
+;[false, true].forEach(function (nativeVAO) {
+  tape('vao - constant attributes (' + (nativeVAO ? 'extension' : 'emulation') + ')', function (t) {
+    var gl = createContext(4, 4)
+    var regl
+    try {
+      regl = createREGL({ gl: gl, extensions: nativeVAO ? ['oes_vertex_array_object'] : [] })
+    } catch (e) {
+      t.pass('extension not supported')
+      createContext.destroy(gl)
+      t.end()
+      return
+    }
+
+    testVAOConstants(gl, regl, t)
+
+    regl.destroy()
+    t.equals(gl.getError(), 0, 'error ok')
+    createContext.destroy(gl)
+    t.end()
+  })
+})
+
 function testVAODivisor (regl, t) {
   var base = {
     frag: 'precision mediump float; void main() { gl_FragColor = vec4(1); }',
