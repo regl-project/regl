@@ -1,5 +1,10 @@
 # Release notes
 
+## 2.1.4
+
+* Throw an error when a dynamic `vao` is `undefined` or is not a vertex array object, instead of silently drawing nothing or drawing with leftover attributes. Code that passes `undefined` or `false` to mean "no VAO" should pass `null` instead. As with other checks, this does not apply to the unchecked and minified builds ([#555](https://github.com/regl-project/regl/issues/555), [#726](https://github.com/regl-project/regl/pull/726), [#727](https://github.com/regl-project/regl/pull/727))
+* Fix the TypeScript declaration of `vao`: `null` is now allowed, and attribute arrays are only allowed statically ([#727](https://github.com/regl-project/regl/pull/727))
+
 ## 2.1.3
 
 * Fix the published package: 2.1.2 was released without its `dist` files, so it could not be loaded. Packing now always builds and checks them.
