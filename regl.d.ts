@@ -485,9 +485,10 @@ declare namespace REGL {
     attributes?: REGL.MaybeDynamicAttributes<Attributes, ParentContext & OwnContext, Props>,
 
     /**
-     * Configuration of vertex array object
+     * Configuration of vertex array object. A list of attributes is only
+     * supported statically. Dynamic values must be a `regl.vao()` or `null`.
      */
-    vao?: REGL.MaybeDynamic<REGL.VertexArrayObject | AttributeState[], ParentContext & OwnContext, Props>,
+    vao?: REGL.AttributeState[] | REGL.MaybeDynamic<REGL.VertexArrayObject | null, ParentContext & OwnContext, Props>,
 
     /* Drawing */
 
