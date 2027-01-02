@@ -124,6 +124,18 @@ function testVAO (regl, t) {
     })
   }, verticalExpected, 'draw/prop')
 
+  t.throws(function () {
+    drawDynamic({})
+  }, /missing vertex array object/, 'draw/prop missing vao')
+
+  t.throws(function () {
+    drawDynamic({ vao: undefined })
+  }, /missing vertex array object/, 'draw/prop undefined vao')
+
+  t.doesNotThrow(function () {
+    drawDynamic({ vao: null })
+  }, 'draw/prop null vao')
+
   check(function () {
     staticScope(function () {
       drawContext()
@@ -152,6 +164,18 @@ function testVAO (regl, t) {
       { vao: vaoHorizontalResource }
     ])
   }, crossExpected, 'batch/prop')
+
+  t.throws(function () {
+    drawDynamic([{}])
+  }, /missing vertex array object/, 'batch/prop missing vao')
+
+  t.throws(function () {
+    drawDynamic([{ vao: undefined }])
+  }, /missing vertex array object/, 'batch/prop undefined vao')
+
+  t.doesNotThrow(function () {
+    drawDynamic([{ vao: null }])
+  }, 'batch/prop null vao')
 
   check(function () {
     staticScope(function () {
