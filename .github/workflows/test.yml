@@ -23,6 +23,7 @@ jobs:
 
       - name: Install dependencies
         run: |
+          sudo apt-get update
           sudo apt-get install xvfb libxi-dev mesa-utils libgl1-mesa-dri libglapi-mesa libosmesa6 
           npm install
 
