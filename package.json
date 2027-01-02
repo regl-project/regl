@@ -1,6 +1,6 @@
 {
   "name": "regl",
-  "version": "2.1.2",
+  "version": "2.1.3",
   "description": "regl is a fast functional WebGL framework.",
   "main": "dist/regl.js",
   "types": "dist/regl.d.ts",
@@ -101,6 +101,7 @@
     "bench-graph": "node bench/bench-graph.js",
     "bench-history": "node bench/bench-history",
     "build": "mkdirp build && npm run build-script && npm run build-min && npm run build-typescript",
+    "prepack": "rm -rf dist && npm run build && node bin/check-package.js",
     "build-script": "rollup -c rollup/config.js",
     "build-min": "rollup -c rollup/config.unchecked.js && node bin/minify.js dist/regl.unchecked.js dist/regl.min.js",
     "build-bench": "rollup -c rollup/config.bench.js",

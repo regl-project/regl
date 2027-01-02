@@ -1,7 +1,16 @@
 # Release notes
 
-## 2.1.2
+## 2.1.3
 
+* Fix the published package: 2.1.2 was released without its `dist` files, so it could not be loaded. Packing now always builds and checks them.
+* Round to nearest, rather than toward zero, when converting to half float. Values with magnitude from 65520 up to 65536 now become Infinity instead of 65504 ([#720](https://github.com/regl-project/regl/pull/720))
+* Fix attribute offsets being lost after drawing a VAO when `OES_vertex_array_object` is not enabled ([#722](https://github.com/regl-project/regl/pull/722))
+* Fix instancing divisors leaking from a VAO into later draws when `OES_vertex_array_object` is not enabled, and updates of a VAO divisor back to zero being ignored ([#633](https://github.com/regl-project/regl/issues/633), [#723](https://github.com/regl-project/regl/pull/723))
+* Fix constant attributes drawing with stale values when used with VAOs ([#724](https://github.com/regl-project/regl/pull/724))
+
+## 2.1.2 (Deprecated)
+
+* This version was published to npm without its `dist` files, so it cannot be loaded. It is deprecated; use 2.1.3 instead.
 * Fix `regl.elements` ignoring an explicit `type` for the underlying buffer's dtype when created without data ([#718](https://github.com/regl-project/regl/pull/718))
 * Add missing TypeScript declarations for the `color` attachments of `Framebuffer2D` and `FramebufferCube` ([#717](https://github.com/regl-project/regl/pull/717))
 
