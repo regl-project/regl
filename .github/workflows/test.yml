@@ -31,3 +31,12 @@ jobs:
         uses: coactions/setup-xvfb@v1.0.1
         with:
           run: npm test
+
+      - name: Check that the npm package installs and loads
+        run: |
+          npm pack
+          tarball="$PWD/$(ls regl-*.tgz)"
+          cd "$(mktemp -d)"
+          npm init -y > /dev/null
+          npm install "$tarball"
+          node -e "if (typeof require('regl') !== 'function') throw new Error('regl did not load')"
