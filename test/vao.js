@@ -172,6 +172,28 @@ function testVAO (regl, t) {
         drawContext(1)
       })
   }, horizontalExpected, 'batch/scope/dynamic')
+
+  // the first two vertices are a vertical line, the last two are horizontal
+  var drawOffset = regl(Object.assign({}, baseCommand, {
+    attributes: {
+      position: {
+        buffer: regl.buffer([ [0, -10], [0, 10], [-10, 0], [10, 0] ]),
+        offset: 16
+      }
+    }
+  }))
+
+  check(function () {
+    drawOffset()
+  }, horizontalExpected, 'attribute offset')
+
+  check(function () {
+    drawDynamic({ vao: vaoVerticalResource })
+  }, verticalExpected, 'draw vao after attribute offset')
+
+  check(function () {
+    drawOffset()
+  }, horizontalExpected, 'attribute offset restored after vao')
 }
 
 tape('vao - extension', function (t) {
